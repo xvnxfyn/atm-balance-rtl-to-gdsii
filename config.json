@@ -1,0 +1,16 @@
+{
+  "DESIGN_NAME": "atm_balance",
+  "VERILOG_FILES": [
+    "dir::atm_balance.v"
+  ],
+  "CLOCK_PORT": "clk",
+  "CLOCK_PERIOD": 20,
+  "FP_SIZING": "absolute",
+  "DIE_AREA": [
+    0,
+    0,
+    160,
+    160
+  ],
+  "PL_TARGET_DENSITY_PCT": 45
+}
