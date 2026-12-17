@@ -1,31 +1,32 @@
 # Register saldo ATM digital
 
-Kevin Maulana Sofyan · 101032400170 · Kelompok J  
-Aplikasi Sistem Digital, Telkom University
+**Kevin Maulana Sofyan · 101032400170**  
+Aplikasi Sistem Digital · Kelompok J · Telkom University
 
-[Laporan lengkap (PDF)](Laporan_ATM_Kevin.pdf)
+[Laporan tugas individu (PDF)](laporan/Laporan_ATM_Kevin.pdf) · [Layout akhir (GDSII)](asic/atm_balance.gds)
 
-Modul Verilog-2001 menyimpan saldo 8 bit. Reset sinkron aktif tinggi mengisi saldo 100. Aktifkan commit selama satu siklus per transaksi. deposit bernilai 1 untuk setor dan 0 untuk tarik. Nominal nol, penarikan melebihi saldo, dan setoran yang melampaui 255 ditolak.
+Modul `atm_balance` menangani setoran dan penarikan pada ATM kelompok kami. Saldo disimpan dalam register 8 bit. Jika saldo 255 dan pengguna menyetor 1, bit kesembilan hasil penjumlahan bernilai 1. Modul menolak transaksi itu agar saldo tidak kembali ke nol.
 
-## Simulasi Icarus Verilog
+## Cara menguji
+
+Jalankan dari direktori utama dengan Icarus Verilog.
 
 ```sh
-iverilog -g2001 -s tb_atm_balance -o sim.vvp atm_balance.v tb_atm_balance.v
+iverilog -g2001 -s tb_atm_balance -o sim.vvp rtl/atm_balance.v tb/tb_atm_balance.v
 vvp sim.vvp
 ```
 
-Hasil uji modul mencakup 12 langkah terarah dan 131.072 kombinasi dalam 393.228 siklus. Waveform disimpan sebagai balance.vcd.
+[Testbench](tb/tb_atm_balance.v) memeriksa keputusan transaksi sebelum tepi naik dan saldo sesudahnya. Simulasi menghasilkan `balance.vcd`. Pada 90 ns, penarikan 71 ditolak karena saldo 70. Pada 110 ns, penarikan 70 diterima dan saldo menjadi 0.
 
-## FPGA
+## Hasil pengujian
 
-Buka Kevin_Maulana_Sofyan.qpf di Quartus Prime Lite 25.1 dan jalankan Start Compilation. Target Cyclone IV E EP4CE22F17C6 pada periode 20 ns menggunakan 38 LE dan 8 register. Fmax terendah 74,93 MHz. Tetapkan pin dan standar I/O sebelum memprogram board.
+| Tahap | Hasil |
+| --- | --- |
+| [RTL Verilog-2001](rtl/atm_balance.v) dan simulasi | 12 langkah awal dan 131.072 kombinasi lulus dalam 393.228 siklus |
+| [Quartus Prime Lite 25.1](fpga/Kevin_Maulana_Sofyan.qpf) | 38 LE, 8 register, Fmax terendah 74,93 MHz |
+| [LibreLane 3.0.17](asic/config.json) | Slack setup +6,0087 ns dan hold +0,1083 ns pada periode 20 ns |
+| Pemeriksaan layout | DRC Magic dan KLayout 0 pelanggaran. Netgen LVS cocok. |
 
-## ASIC
+Buka proyek di folder `fpga` untuk mengulang kompilasi Cyclone IV E EP4CE22F17C6. Lokasi pin belum ditentukan karena pengujian dilakukan melalui simulasi dan analisis timing.
 
-Pada lingkungan LibreLane 3.0.17 lengkap dengan PDK sky130A, jalankan perintah berikut dari root repositori.
-
-```sh
-librelane --pdk sky130A config.json
-```
-
-Run referensi memakai sky130_fd_sc_hd dan PDK 8afc8346a57fe1ab7934ba5a6056ea8b43078e71. GDS berada dalam direktori final/gds di bawah run. Periksa final/metrics.json dan laporan STA pascarouting. Run referensi lulus DRC dan LVS dengan slack setup +6,0087 ns dan hold +0,1083 ns.
+Untuk menghasilkan ulang GDS pada lingkungan LibreLane dengan PDK sky130A, jalankan `librelane --pdk sky130A asic/config.json` dari direktori utama. Run ini menggunakan pustaka `sky130_fd_sc_hd` dan revisi PDK `8afc8346a57fe1ab7934ba5a6056ea8b43078e71`.
