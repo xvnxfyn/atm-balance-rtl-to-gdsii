@@ -1,7 +1,7 @@
 {
   "DESIGN_NAME": "atm_balance",
   "VERILOG_FILES": [
-    "dir::atm_balance.v"
+    "dir::../rtl/atm_balance.v"
   ],
   "CLOCK_PORT": "clk",
   "CLOCK_PERIOD": 20,
